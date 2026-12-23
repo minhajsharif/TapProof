@@ -1,0 +1,16 @@
+{
+  "upstreamRepository": "https://github.com/TapeOutProtocol/TAPs",
+  "commit": "527477ecb7cf68ee9e86d8292669d57fe1680572",
+  "license": "CC0-1.0",
+  "licenseReference": "https://github.com/TapeOutProtocol/TAPs/blob/527477ecb7cf68ee9e86d8292669d57fe1680572/LICENSE",
+  "licenseNote": "The upstream LICENSE dedicates the text of every TAP, including test vectors and other supporting files, to the public domain under CC0 1.0 Universal. The TAP-11 header also declares license CC0-1.0.",
+  "specification": "https://github.com/TapeOutProtocol/TAPs/blob/527477ecb7cf68ee9e86d8292669d57fe1680572/TAPs/TAP-11.md",
+  "files": [
+    {
+      "localPath": "canonical-json.json",
+      "upstreamPath": "assets/tap-11/canonical-json.json",
+      "blobSha": "2b63e5d4dc8f8207ec6432bc7c60409b03e298ae",
+      "size": 2568
+    }
+  ]
+}

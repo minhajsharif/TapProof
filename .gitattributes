@@ -1,0 +1,4 @@
+# Official TAP fixtures must stay byte-for-byte identical to their upstream Git blobs.
+.gitattributes text eol=lf
+tests/fixtures/tap11/*.json text eol=lf
+tests/fixtures/tap13/*.json text eol=lf
