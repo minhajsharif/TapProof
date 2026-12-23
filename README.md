@@ -100,7 +100,9 @@ The tests run every case in the official TAP-11 and TAP-13 test vectors. Those f
 
 ## Status
 
-TAPProof is an early version. It follows the TAP-13 **draft** at the commit above, so later changes to the draft may not be covered. It hasn't been audited, and it hasn't yet been tried on responses from a live service.
+TAPProof is an early version. It follows the TAP-13 **draft** at the commit above, so later changes to the draft may not be covered. It hasn't been audited.
+
+On 23 December 2026 it verified one live response, a `blockNumber` result from `api.tapeapi.fun`. The signer address came from the manifest on the service's website, not from a full TAP-11 lookup on chain. Live signed errors and other services haven't been tried.
 
 ## License
 
