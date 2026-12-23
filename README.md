@@ -102,4 +102,6 @@ The tests run every case in the official TAP-11 and TAP-13 test vectors. Those f
 
 TAPProof is an early version. It follows the TAP-13 **draft** at the commit above, so later changes to the draft may not be covered. It hasn't been audited, and it hasn't yet been tried on responses from a live service.
 
-The test vectors are from [TapeOutProtocol/TAPs](https://github.com/TapeOutProtocol/TAPs), released under CC0 1.0.
+## License
+
+TAPProof is released under the [MIT License](LICENSE). The test vectors in `tests/fixtures` are from [TapeOutProtocol/TAPs](https://github.com/TapeOutProtocol/TAPs), released under CC0 1.0.

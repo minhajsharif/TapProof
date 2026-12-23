@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "TAP-13 inspector and verification playground. Everything runs locally.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
