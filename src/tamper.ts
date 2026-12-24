@@ -138,3 +138,62 @@ export const TAMPER_GROUPS: { title: string; tampers: Tamper[] }[] = [
     ],
   },
 ];
+
+export interface CharacterChange {
+  form: Form;
+  /** Where the character is, such as result.holder. */
+  path: string;
+  from: string;
+  to: string;
+}
+
+/** Changes the last letter or digit of the first text or number in the body. Undefined when there is none. */
+export function changeOneCharacter(form: Form): CharacterChange | undefined {
+  const envelope = readEnvelope(form.response);
+  if (envelope === undefined) return undefined;
+  const name = bodyName(envelope);
+  const body = member(envelope, name);
+  const change = body === undefined ? undefined : changeIn(body, name);
+  if (change === undefined) return undefined;
+  const { value, ...rest } = change;
+  return { ...rest, form: write(form, { ...envelope, [name]: value }) };
+}
+
+function changeIn(
+  value: JsonValue,
+  path: string,
+): { value: JsonValue; path: string; from: string; to: string } | undefined {
+  if (typeof value === "string") {
+    const at = value.search(/[0-9a-z][^0-9a-z]*$/i);
+    if (at === -1) return undefined;
+    const from = value[at]!;
+    const to = nextCharacter(from);
+    return { value: value.slice(0, at) + to + value.slice(at + 1), path, from, to };
+  }
+  if (typeof value === "number" && Number.isSafeInteger(value)) {
+    const text = String(value);
+    const from = text.at(-1)!;
+    // Stays within one digit, so 9 becomes 8 and never 10.
+    const to = from === "9" ? "8" : String(Number(from) + 1);
+    return { value: Number(text.slice(0, -1) + to), path, from, to };
+  }
+  if (typeof value !== "object" || value === null) return undefined;
+  for (const [key, inner] of Object.entries(value)) {
+    const change = changeIn(inner, Array.isArray(value) ? `${path}[${key}]` : `${path}.${key}`);
+    if (change === undefined) continue;
+    return {
+      ...change,
+      value: Array.isArray(value)
+        ? value.map((item, index) => (index === Number(key) ? change.value : item))
+        : { ...value, [key]: change.value },
+    };
+  }
+  return undefined;
+}
+
+function nextCharacter(character: string): string {
+  if (character === "9" || character === "z" || character === "Z") {
+    return String.fromCharCode(character.charCodeAt(0) - 1);
+  }
+  return String.fromCharCode(character.charCodeAt(0) + 1);
+}

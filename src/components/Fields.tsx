@@ -13,12 +13,18 @@ const COVERAGE: Record<string, string> = {
 
 export function Fields({ envelope }: { envelope: JsonObject | undefined }) {
   if (envelope === undefined) {
-    return <p className="empty">The response isn't a signed envelope, so none of its fields can be relied on.</p>;
+    return (
+      <section className="card">
+        <h3>Response fields</h3>
+        <p className="empty">The response isn't a signed envelope, so none of its fields can be relied on.</p>
+      </section>
+    );
   }
   return (
-    <>
+    <section className="card">
+      <h3>Response fields</h3>
       <p className="intro">
-        “Signed” means the signature covers this field. Whether the signature is valid is shown in the outcome above.
+        “Signed” means the signature covers this field. Whether the signature is valid is shown in the overview.
       </p>
       <dl className="rows">
         {Object.entries(envelope).map(([name, value]) => {
@@ -38,6 +44,6 @@ export function Fields({ envelope }: { envelope: JsonObject | undefined }) {
           );
         })}
       </dl>
-    </>
+    </section>
   );
 }

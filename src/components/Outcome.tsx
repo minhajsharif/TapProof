@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Outcome as OutcomeName } from "../engine";
 import { formatTime } from "../form";
 import type { Verification } from "../useVerification";
@@ -11,7 +12,15 @@ export const TONES: Record<OutcomeName, "good" | "warn" | "bad"> = {
   "transport failure": "bad",
 };
 
-export function Outcome({ verification }: { verification: Verification }) {
+/** The verdict in a few words, and its tone. */
+export function verdictOf(verification: Verification): { text: string; tone: string } {
+  if (verification.state === "empty") return { text: "Nothing to check yet", tone: "" };
+  if (verification.state === "input-error") return { text: "Check your input", tone: "warn" };
+  const { outcome } = verification.report;
+  return { text: outcome[0]!.toUpperCase() + outcome.slice(1), tone: TONES[outcome] };
+}
+
+export function Outcome({ verification, children }: { verification: Verification; children?: ReactNode }) {
   if (verification.state === "empty") {
     return (
       <section className="outcome" aria-live="polite">
@@ -51,10 +60,11 @@ export function Outcome({ verification }: { verification: Verification }) {
       </dl>
       {signature.status === "match" && (
         <p className="limits">
-          A match shows which key signed this. It doesn't show that the answer is true, or that TAP-11 authorizes the
+          A match shows which key signed this. It doesn't show that the answer is true, or that TAP‑11 authorizes the
           signer.
         </p>
       )}
+      {children && <div className="actions">{children}</div>}
     </section>
   );
 }
