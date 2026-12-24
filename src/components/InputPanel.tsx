@@ -58,6 +58,7 @@ export function InputPanel({ form, onChange, error }: Props) {
           onChange={set("container")}
           problem={problem("container")}
           placeholder="0x…"
+          rows={1}
         />
         <Field
           name="signer"
@@ -66,6 +67,7 @@ export function InputPanel({ form, onChange, error }: Props) {
           onChange={set("signer")}
           problem={problem("signer")}
           placeholder="0x…"
+          rows={1}
           hint="The address TAP-11 gives for this service. TAPProof doesn't look it up."
         />
       </fieldset>
