@@ -1,0 +1,15 @@
+# Nothing is published unless the tests, type check and build all pass.
+[build]
+  command = "npm test && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# The page's own policy is set in vite.config.ts. A page can't forbid being framed from a meta tag.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'none'"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
