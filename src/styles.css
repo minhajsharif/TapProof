@@ -847,7 +847,7 @@ textarea {
     height: 100%;
     min-height: 52px;
     padding: 5px 2px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.2;
     text-align: center;
   }
@@ -860,6 +860,62 @@ textarea {
     order: 1;
     margin: 0;
     padding: 0 16px 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand {
+    padding-block: 10px;
+  }
+
+  .sidebar-foot a {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+  }
+
+  /* The menu already names the page. The heading stays for screen readers. */
+  .topbar h1 {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .topbar {
+    padding-block: 10px;
+  }
+
+  .pill {
+    order: 2;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* The overview opens with the verdict itself. */
+  .sidebar:has([href="#overview"][aria-current="page"]) + .main .pill {
+    display: none;
+  }
+
+  /* Keeps the ring in view next to the button that changes it. */
+  .ring-wrap {
+    order: -1;
+  }
+
+  canvas.ring {
+    height: 180px;
+  }
+
+  .outcome dl,
+  .outcome .limits {
+    order: 1;
+  }
+
+  .ring-note {
+    margin-top: 0;
   }
 }
 
@@ -951,4 +1007,20 @@ textarea {
   font-size: 0.875rem;
   color: var(--warn);
   overflow-wrap: anywhere;
+}
+
+/* Addresses: one line where they fit, and as many as they need where they don't. */
+textarea[rows="1"] {
+  field-sizing: content;
+  width: 100%;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+
+@supports not (field-sizing: content) {
+  @media (max-width: 600px) {
+    textarea[rows="1"] {
+      min-height: 76px;
+    }
+  }
 }
