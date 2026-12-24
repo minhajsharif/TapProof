@@ -4,7 +4,7 @@
 
 [![Live demo](https://img.shields.io/badge/live_demo-tapproof.netlify.app-1b5fae)](https://tapproof.netlify.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-17703f)](LICENSE)
-[![Tests: 235 passing](https://img.shields.io/badge/tests-235_passing-17703f)](tests)
+[![Tests: 254 passing](https://img.shields.io/badge/tests-254_passing-17703f)](tests)
 
 ![TAPProof teaser: one character of a signed response changes, 32 of its 139 signed bytes change with it, and the check ends in a binding failure.](docs/tapproof.gif)
 
@@ -40,9 +40,9 @@ TAP-13 rejects responses more than 300 seconds away from the time of checking, s
 
 ## What it shows
 
-- **Steps:** the seven client checks of TAP-13 section 8, in order, and the one that decided the outcome.
-- **Response fields:** which fields the signature covers. `block`, for example, isn't signed.
-- **Digest:** canonical JSON, the 139-byte preimage, both Keccak-256 hashes and the recovered signer.
+- **Overview:** the outcome and its reason, with the form below. A ring shows the 139 signed bytes as holes. **Change one character** alters the response, runs the check again and marks the signed bytes that changed in red.
+- **Checks:** the seven client checks of TAP-13 section 8, in order, and the one that decided the outcome.
+- **Signed data:** which fields the signature covers (`block`, for example, isn't signed), then canonical JSON, the 139-byte preimage, both Keccak-256 hashes and the recovered signer.
 - **Tampering lab:** 15 changes to a valid response, each with its result and the reason.
 
 The outcomes are the ones TAP-13 defines:

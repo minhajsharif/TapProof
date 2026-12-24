@@ -8,12 +8,11 @@ import { TONES } from "./Outcome";
 interface Props {
   form: Form;
   verification: Verification;
-  onLoad: (form: Form) => void;
+  /** The label is the name of the change. */
+  onLoad: (form: Form, label: string) => void;
 }
 
-interface Row {
-  name: string;
-  why: string;
+interface Result {
   form: Form;
   report: VerifyReport | undefined;
 }
@@ -22,25 +21,22 @@ export function TamperLab({ form, verification, onLoad }: Props) {
   const accepted =
     verification.state === "report" &&
     (verification.report.outcome === "accepted result" || verification.report.outcome === "accepted error");
-  const [groups, setGroups] = useState<{ title: string; rows: Row[] }[]>([]);
+  const [checked, setChecked] = useState<{ form: Form; results: Map<string, Result> }>();
+  // Results for an earlier input are never shown against this one.
+  const results = checked?.form === form ? checked.results : undefined;
 
   useEffect(() => {
     const envelope = readEnvelope(form.response);
     if (!accepted || envelope === undefined) return;
     let current = true;
     void Promise.all(
-      TAMPER_GROUPS.map(async ({ title, tampers }) => ({
-        title,
-        rows: await Promise.all(
-          tampers.map(async ({ name, why, apply }) => {
-            const changed = apply(form, envelope);
-            const result = await verifyForm(changed);
-            return { name, why, form: changed, report: result.state === "report" ? result.report : undefined };
-          }),
-        ),
-      })),
-    ).then((next) => {
-      if (current) setGroups(next);
+      TAMPER_GROUPS.flatMap(({ tampers }) => tampers).map(async ({ name, apply }): Promise<[string, Result]> => {
+        const changed = apply(form, envelope);
+        const result = await verifyForm(changed);
+        return [name, { form: changed, report: result.state === "report" ? result.report : undefined }];
+      }),
+    ).then((entries) => {
+      if (current) setChecked({ form, results: new Map(entries) });
     });
     return () => {
       current = false;
@@ -57,28 +53,38 @@ export function TamperLab({ form, verification, onLoad }: Props) {
   }
   return (
     <>
-      <p className="intro">Each row makes one change to your current input and runs the full check again.</p>
-      {groups.map(({ title, rows }) => (
+      <p className="intro">Each card makes one change to your current input and runs the full check again.</p>
+      {TAMPER_GROUPS.map(({ title, tampers }) => (
         <section key={title}>
           <h3>{title}</h3>
           <ul className="tampers">
-            {rows.map(({ name, why, form: changed, report }) => (
-              <li key={name}>
-                <div>
-                  <strong>{name}</strong>
-                  <p>{why}</p>
-                </div>
-                {report && (
-                  <div className={`verdict ${TONES[report.outcome]}`}>
-                    {report.outcome}
-                    <span className="status">at step {report.steps.find((s) => s.status === "decided")?.number}</span>
+            {tampers.map(({ name, why }) => {
+              const result = results?.get(name);
+              const report = result?.report;
+              return (
+                <li key={name} className="card">
+                  <div>
+                    <strong>{name}</strong>
+                    <p>{why}</p>
                   </div>
-                )}
-                <button type="button" aria-label={`Open: ${name}`} onClick={() => onLoad(changed)}>
-                  Open
-                </button>
-              </li>
-            ))}
+                  {/* Takes the same two lines while the check runs, so nothing moves when the result arrives. */}
+                  <div className={report ? `verdict ${TONES[report.outcome]}` : "verdict"}>
+                    {report ? report.outcome : result ? "Not checked" : "Checking…"}
+                    <span className="status">
+                      {report ? `at step ${report.steps.find((s) => s.status === "decided")?.number}` : "\u00a0"}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Open: ${name}`}
+                    disabled={result === undefined}
+                    onClick={() => result && onLoad(result.form, name)}
+                  >
+                    Open
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}

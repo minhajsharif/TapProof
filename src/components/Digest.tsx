@@ -1,4 +1,5 @@
 import { slice } from "viem";
+import type { SignedBytes } from "../bytes";
 import { PREIMAGE_LAYOUT, PREIMAGE_LENGTH, type SignatureCheck } from "../engine";
 
 type FieldName = (typeof PREIMAGE_LAYOUT)[number]["field"];
@@ -13,33 +14,54 @@ const MEANING: Record<FieldName, { label: string; source: string }> = {
   ts: { label: "Time", source: "ts as an 8-byte big-endian number" },
 };
 
-export function Digest({ signature }: { signature: SignatureCheck }) {
+interface Props {
+  signature: SignatureCheck;
+  /** Which signed bytes changed. */
+  data: SignedBytes | undefined;
+}
+
+export function Digest({ signature, data }: Props) {
   if (signature.status === "not computed") {
-    return <p className="empty">There's no digest for this response. {signature.reason}.</p>;
+    return (
+      <section className="card">
+        <h3>Signed bytes</h3>
+        <p className="empty">There's no digest for this response. {signature.reason}.</p>
+      </section>
+    );
   }
   const { digest } = signature;
+  const parts = PREIMAGE_LAYOUT.map((part) => ({
+    ...part,
+    changed: data?.changed.slice(part.offset, part.offset + part.size).filter(Boolean).length ?? 0,
+  }));
   return (
     <>
-      <section>
+      <section className="card">
         <h3>1. Put the request and the body in canonical JSON</h3>
         <Value label="Request" value={digest.canonicalRequest} />
         <Value label="Body" value={digest.canonicalBody} />
       </section>
-      <section>
+      <section className="card">
         <h3>2. Join the {PREIMAGE_LENGTH} bytes to sign</h3>
         <div className="byte-bar" aria-hidden="true">
-          {PREIMAGE_LAYOUT.map(({ field, size }) => (
-            <span key={field} style={{ flexGrow: size }} title={`${MEANING[field].label}, ${size} bytes`} />
+          {parts.map(({ field, size, changed }) => (
+            <span
+              key={field}
+              className={changed > 0 ? "changed" : undefined}
+              style={{ flexGrow: size }}
+              title={`${MEANING[field].label}, ${size === 1 ? "1 byte" : `${size} bytes`}`}
+            />
           ))}
         </div>
         <dl className="rows">
-          {PREIMAGE_LAYOUT.map(({ field, offset, size }) => (
-            <div key={field}>
+          {parts.map(({ field, offset, size, changed }) => (
+            <div key={field} className={changed > 0 ? "changed" : undefined}>
               <dt>
                 {MEANING[field].label}
                 <span className="status">
                   {size === 1 ? `Byte ${offset}` : `Bytes ${offset} to ${offset + size - 1}`}
                 </span>
+                {changed > 0 && <span className="chip">{changed === 1 ? "1 byte changed" : `${changed} bytes changed`}</span>}
               </dt>
               <dd>
                 <code>{slice(digest.preimage, offset, offset + size)}</code>
@@ -50,13 +72,13 @@ export function Digest({ signature }: { signature: SignatureCheck }) {
         </dl>
         <Value label="Preimage" value={digest.preimage} />
       </section>
-      <section>
+      <section className="card">
         <h3>3. Hash it, then hash again as an Ethereum message</h3>
         <p className="hint">Both use Ethereum's Keccak-256, which gives different results from SHA3-256.</p>
         <Value label="Digest" value={digest.digest} />
         <Value label="EIP-191 digest, the value that is signed" value={digest.eip191Digest} />
       </section>
-      <section>
+      <section className="card">
         <h3>4. Recover the signer</h3>
         {signature.status === "malformed" ? (
           <p className="problem">{signature.reason}.</p>

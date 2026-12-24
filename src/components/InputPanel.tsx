@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { VerifyInputError } from "../engine";
-import { EMPTY_FORM, EXAMPLES, formatTime, responseTime, type Form } from "../form";
+import { formatTime, responseTime, type Form } from "../form";
 
 interface Props {
   form: Form;
@@ -11,35 +11,12 @@ interface Props {
 export function InputPanel({ form, onChange, error }: Props) {
   const set = (name: keyof Form) => (value: string) => onChange({ ...form, [name]: value });
   const problem = (field: VerifyInputError["field"]) => (error?.field === field ? error.message : undefined);
-  const example = EXAMPLES.findIndex((e) => e.form === form);
   const ts = responseTime(form.response);
   const time = /^\d+$/.test(form.time.trim()) ? formatTime(Number(form.time)) : undefined;
 
   return (
     <form className="inputs" onSubmit={(event) => event.preventDefault()}>
-      <div className="toolbar">
-        <label htmlFor="example">Official example</label>
-        <select
-          id="example"
-          value={example}
-          onChange={(event) => {
-            const chosen = EXAMPLES[Number(event.target.value)];
-            if (chosen) onChange(chosen.form);
-          }}
-        >
-          {example === -1 && <option value={-1}>Your own input</option>}
-          {EXAMPLES.map(({ name }, index) => (
-            <option key={name} value={index}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <button type="button" onClick={() => onChange(EMPTY_FORM)}>
-          Clear
-        </button>
-      </div>
-
-      <fieldset>
+      <fieldset className="card">
         <legend>Response you got</legend>
         <Field name="response" label="Response body" value={form.response} onChange={set("response")} rows={12} />
         <Field
@@ -53,7 +30,7 @@ export function InputPanel({ form, onChange, error }: Props) {
         />
       </fieldset>
 
-      <fieldset>
+      <fieldset className="card">
         <legend>Request you sent</legend>
         <p className="hint">Use your own records. Copying these from the response would defeat the check.</p>
         <div className="pair">
@@ -72,7 +49,7 @@ export function InputPanel({ form, onChange, error }: Props) {
         />
       </fieldset>
 
-      <fieldset>
+      <fieldset className="card">
         <legend>Who you expect</legend>
         <Field
           name="container"
@@ -93,7 +70,7 @@ export function InputPanel({ form, onChange, error }: Props) {
         />
       </fieldset>
 
-      <fieldset>
+      <fieldset className="card">
         <legend>When to check</legend>
         <Field
           name="time"
