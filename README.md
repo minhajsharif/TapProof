@@ -2,6 +2,12 @@
 
 **Use it now: [tapproof.netlify.app](https://tapproof.netlify.app)**
 
+[![Live demo](https://img.shields.io/badge/live_demo-tapproof.netlify.app-1b5fae)](https://tapproof.netlify.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-17703f)](LICENSE)
+[![Tests: 235 passing](https://img.shields.io/badge/tests-235_passing-17703f)](tests)
+
+![TAPProof teaser: one character of a signed response changes, 32 of its 139 signed bytes change with it, and the check ends in a binding failure.](docs/tapproof.gif)
+
 TAPProof checks [TAP-13](https://github.com/TapeOutProtocol/TAPs/blob/527477ecb7cf68ee9e86d8292669d57fe1680572/TAPs/TAP-13.md) signed responses from TapeOut container services. Paste a response and the request you sent, and it shows who signed the response, whether it answers your request, and exactly which check failed if one did.
 
 Everything runs in your browser. There is no wallet connection, and it never asks for a private key. The built page blocks all connections to other servers.
