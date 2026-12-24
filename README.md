@@ -1,10 +1,12 @@
 # TAPProof
 
+**Use it now: [tapproof.netlify.app](https://tapproof.netlify.app)**
+
 TAPProof checks [TAP-13](https://github.com/TapeOutProtocol/TAPs/blob/527477ecb7cf68ee9e86d8292669d57fe1680572/TAPs/TAP-13.md) signed responses from TapeOut container services. Paste a response and the request you sent, and it shows who signed the response, whether it answers your request, and exactly which check failed if one did.
 
 Everything runs in your browser. There is no wallet connection, and it never asks for a private key. The built page blocks all connections to other servers.
 
-## Run it
+## Run it yourself
 
 You need [Node.js](https://nodejs.org) 22 (22.12 or later), 24 or 26.
 
@@ -97,6 +99,10 @@ If one of your own values is unusable, such as a badly formed address, it throws
 | `npm run preview` | Serves the build |
 
 The tests run every case in the official TAP-11 and TAP-13 test vectors. Those files are in `tests/fixtures` and must stay byte-for-byte identical to upstream commit `527477e`. Each folder's `manifest.json` records the source and hashes.
+
+## Hosting
+
+The live site is built by Netlify from `main`, using the settings in `netlify.toml`. An update is published only if the tests, type check and build pass. Netlify's free plan adds its own badge script to the page. To use TAPProof without it, run it yourself.
 
 ## Status
 
